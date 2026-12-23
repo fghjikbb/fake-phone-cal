@@ -1,0 +1,32 @@
+name: Build Rootless Deb
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Install Theos and dependencies
+      run: |
+        echo "/opt/homebrew/bin" >> "$GITHUB_PATH"
+        brew install ldid dpkg xz
+        git clone --recursive --depth 1 https://github.com/theos/theos.git "$HOME/theos"
+        mkdir -p "$HOME/theos/sdks"
+        curl -sL https://github.com/theos/sdks/archive/refs/heads/master.tar.gz | tar -xz -C /tmp
+        cp -r /tmp/sdks-master/iPhoneOS16.5.sdk "$HOME/theos/sdks/" 2>/dev/null || cp -r /tmp/sdks-master/iPhoneOS*.sdk "$HOME/theos/sdks/"
+
+    - name: Build rootless deb package
+      run: THEOS="$HOME/theos" make package FINALPACKAGE=1
+
+    - name: Upload deb artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: FakeCallDemo-rootless
+        path: packages/*.deb
