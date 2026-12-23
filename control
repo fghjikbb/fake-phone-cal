@@ -1,0 +1,9 @@
+Package: com.example.fakecalldemo
+Name: FakeCallDemo
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Local simulated incoming call UI using CallKit triggered by 10x volume presses
+Maintainer: Developer
+Author: Developer
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000)
